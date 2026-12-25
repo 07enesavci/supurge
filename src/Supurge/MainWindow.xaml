@@ -1,0 +1,109 @@
+<Window x:Class="Supurge.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Süpürge" Icon="Assets/app.ico" Style="{StaticResource AppWindow}" WindowStartupLocation="CenterScreen"
+        Width="780" Height="640" MinWidth="660" MinHeight="440" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Shown" />
+        <Style x:Key="RowItem" TargetType="ListBoxItem">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Face" CornerRadius="8" Background="Transparent" Padding="12,9,14,10"><ContentPresenter /></Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Surface}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <DockPanel Margin="20,8,20,0" x:Name="Body">
+            <Grid DockPanel.Dock="Top">
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <Button x:Name="RootButton" HorizontalContentAlignment="Left" Click="OnPick" Padding="12,8" ToolTip="Başka klasör seç">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource Symbols}" FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock x:Name="RootText" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ScanButton" Grid.Column="1" Style="{StaticResource Primary}" Margin="10,0,0,0" MinWidth="104" Click="OnScan" Content="Tara" />
+            </Grid>
+
+            <!-- Seçim ve silme -->
+            <Border x:Name="Footer" DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="0,14,0,18" Margin="0,4,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="SelectedText" FontSize="16" FontWeight="SemiBold" />
+                        <CheckBox x:Name="RecycleSwitch" Style="{StaticResource Tick}" Margin="0,9,0,0" HorizontalAlignment="Left" Content="Geri dönüşüm kutusuna at" Checked="OnRecycle" Unchecked="OnRecycle" />
+                    </StackPanel>
+                    <Button x:Name="CleanButton" Grid.Column="1" Style="{StaticResource Primary}" VerticalAlignment="Center" Padding="26,11" Click="OnClean" Content="Seçilenleri sil" />
+                </Grid>
+            </Border>
+
+            <Grid x:Name="Summary" DockPanel.Dock="Top" Margin="0,16,0,6">
+                <TextBlock x:Name="SummaryText" VerticalAlignment="Center" FontFamily="{StaticResource Display}" FontSize="19" FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="OldButton" Style="{StaticResource Ghost}" Foreground="{DynamicResource Accent}" Content="30 günden eskileri seç" Click="OnSelectOld" />
+                    <Button x:Name="NoneButton" Style="{StaticResource Ghost}" Foreground="{DynamicResource Ink2}" Content="Seçimi kaldır" Click="OnSelectNone" />
+                </StackPanel>
+            </Grid>
+
+            <Grid>
+                <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Margin="-12,0,-14,0" Padding="0" AutomationProperties.Name="Bulunan klasörler"
+                         ItemContainerStyle="{StaticResource RowItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel" KeyboardNavigation.TabNavigation="Continue">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="600">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition /><ColumnDefinition Width="104" /><ColumnDefinition Width="100" /><ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Style="{StaticResource Tick}" IsChecked="{Binding Selected}" IsEnabled="{Binding Idle}" AutomationProperties.Name="{Binding Spoken}">
+                                    <StackPanel Margin="4,0,12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Project}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Kind}" Style="{StaticResource Quiet}" Margin="9,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Where}" Style="{StaticResource Quiet}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Note}" FontSize="12.5" Foreground="{DynamicResource Danger}" Visibility="{Binding HasNote, Converter={StaticResource Shown}}" />
+                                    </StackPanel>
+                                </CheckBox>
+                                <TextBlock Grid.Column="1" Text="{Binding Age}" Style="{StaticResource Quiet}" VerticalAlignment="Center" ToolTip="Projedeki kaynak dosyaların son değişikliği" />
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SizeText}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    <Border Height="4" CornerRadius="2" Background="{DynamicResource Accent}" Width="{Binding BarWidth}" HorizontalAlignment="Right" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="3" Style="{StaticResource Ghost}" Margin="10,0,-6,0" Click="OnReveal" VerticalAlignment="Center" ToolTip="Klasörü Dosya Gezgini'nde göster" AutomationProperties.Name="Klasörü göster">
+                                    <TextBlock Text="&#xE838;" FontFamily="{StaticResource Symbols}" FontSize="15" Foreground="{DynamicResource Ink2}" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="0,0,0,30">
+                    <Image x:Name="EmptyIcon" Width="72" Height="72" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock x:Name="EmptyTitle" FontFamily="{StaticResource Display}" FontSize="21" FontWeight="SemiBold" TextAlignment="Center" Margin="0,18,0,6" />
+                    <TextBlock x:Name="EmptyText" Style="{StaticResource Quiet}" FontSize="14" TextAlignment="Center" LineHeight="21" />
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+
+        <!-- Silmeden önce onay -->
+        <Grid x:Name="Confirm" Visibility="Collapsed" Background="#99000000" FocusManager.IsFocusScope="True" KeyboardNavigation.TabNavigation="Cycle">
+            <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="26,22" Width="440" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock x:Name="ConfirmTitle" FontFamily="{StaticResource Display}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ConfirmText" Margin="0,10,0,20" TextWrapping="Wrap" LineHeight="21" Foreground="{DynamicResource Ink2}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="CancelButton" Content="Vazgeç" Click="OnConfirmNo" MinWidth="92" />
+                        <Button x:Name="ConfirmButton" Style="{StaticResource Primary}" Margin="10,0,0,0" MinWidth="92" Click="OnConfirmYes" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
