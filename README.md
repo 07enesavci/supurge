@@ -1,5 +1,9 @@
 # Süpürge
 
+[![CI](https://github.com/07enesavci/supurge/actions/workflows/ci.yml/badge.svg)](https://github.com/07enesavci/supurge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/07enesavci/supurge)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/07enesavci/supurge?sort=semver)](https://github.com/07enesavci/supurge/releases)
+
 Projelerindeki `node_modules`, `build`, `.gradle` gibi yeniden üretilebilen klasörleri bulur, kaç GB tuttuklarını gösterir, seçtiklerini siler.
 
 <img src="docs/supurge.png" width="720" alt="Süpürge: bulunan klasörler, yaşları ve boyutları">
@@ -18,13 +22,14 @@ Exe imzalı değildir. Windows ilk açılışta "Windows kişisel bilgisayarın�
 
 ## Neleri bulur
 
-Node, Gradle ve Android, Flutter, .NET, Rust, Maven, CMake, web derlemeleri, Python sanal ortamları, Unity ve Godot önbellekleri. 1 MB'tan küçükler listelenmez.
+Node, Gradle ve Android, Flutter, .NET, Rust, Maven, CMake, web derlemeleri, Python sanal ortamları, Composer paketleri, Unity ve Godot önbellekleri. 1 MB'tan küçükler listelenmez.
 
 ## Neye dokunmaz
 
 - **Yalnızca ada bakmaz.** `build` klasörünün yanında onu yeniden üretecek proje dosyası yoksa listeye almaz.
 - **Git'e eklenmiş dosya varsa** klasörü hiç göstermez.
-- **APK, AAB, imza anahtarı gibi dosyalar** varsa satırda yazar ve kendiliğinden seçmez.
+- **Kendi başına bir git deposu olan** klasörü (gh-pages worktree'si, alt modül) hiç göstermez.
+- **APK, imza anahtarı, veritabanı gibi dosyalar** varsa satırda yazar ve kendiliğinden seçmez.
 - **Kurulu programların** ve `.vscode` gibi araçların klasörlerine girmez.
 - **Bağlantıların** (junction, symlink) gösterdiği yeri silmez.
 - **Kullanımdaki klasörü** yarım silmez; olduğu gibi bırakır ve söyler.

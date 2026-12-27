@@ -87,6 +87,29 @@ namespace Supurge.Tests
             Assert.Equal("oyunum.apk", _box.Scan().Found.Single().Size.Keepsake);
         }
 
+        [Theory]
+        [InlineData("net/bin/Debug/uygulama.db", "uygulama.db")]
+        [InlineData("net/bin/Debug/kayit.SQLITE3", "kayit.SQLITE3")]
+        [InlineData("net/bin/Debug/imza.pfx", "imza.pfx")]
+        [InlineData("net/bin/kopya/.git/HEAD", "git deposu")]
+        [InlineData("net/bin/_deps/kitap-src/.git/HEAD", null)] // CMake'in kendi indirdiği kopya
+        [InlineData("net/bin/Thumbs.db", null)]
+        [InlineData("net/bin/template/debug.keystore", null)]
+        [InlineData("net/bin/yayin.keystore", "yayin.keystore")]
+        public void Icindeki_veritabani_ve_depo_not_edilir(string file, string? note)
+        {
+            _box.Write("net/App.csproj"); _box.Write("net/bin/x", Big); _box.Write(file);
+            Assert.Equal(note, _box.Scan().Found.Single().Size.Keepsake);
+        }
+
+        [Fact]
+        public void Composer_paketleri_bulunur()
+        {
+            _box.Write("php/composer.json"); _box.Write("php/vendor/autoload.php"); _box.Write("php/vendor/x", Big);
+            _box.Write("elle/composer.json"); _box.Write("elle/vendor/x", Big); // autoload.php yok: composer kurmamış
+            Assert.Equal(new[] { @"php\vendor" }, _box.FoundNames());
+        }
+
         [Fact]
         public void Yas_kaynak_dosyalardan_hesaplanir_derlemeden_degil()
         {
@@ -162,6 +185,28 @@ namespace Supurge.Tests
             _box.Git("depo", "worktree add -q ../dal");
             Assert.Equal(TrackState.Tracked, GitIndex.Check(_box.At("dal/dist")));
             Assert.Equal(TrackState.Untracked, GitIndex.Check(_box.At("dal/node_modules")));
+        }
+
+        [Fact]
+        public void Kendisi_depo_olan_klasor_listelenmez()
+        {
+            // gh-pages worktree'si: üst depo yok sayar ama içinde gönderilmemiş iş olabilir.
+            Repo(2);
+            _box.Write("site/package.json"); _box.Write("site/dist/a.js", Sandbox.Big);
+            File.WriteAllText(_box.Write("site/.gitignore"), "dist\n");
+            _box.Git("site", "init -q"); _box.Git("site", "add .");
+            _box.Git("site/dist", "init -q");
+            Assert.Equal(TrackState.Tracked, GitIndex.Check(_box.At("site/dist")));
+            Assert.DoesNotContain(@"site\dist", _box.FoundNames());
+        }
+
+        [Fact]
+        public void Alt_modul_olan_klasor_listelenmez()
+        {
+            _box.Write("site/package.json"); _box.Write("site/dist/a.js", Sandbox.Big);
+            _box.Git("site/dist", "init -q"); _box.Git("site/dist", "add ."); _box.Git("site/dist", "commit -q -m ilk");
+            _box.Git("site", "init -q"); _box.Git("site", "add dist");
+            Assert.Equal(TrackState.Tracked, GitIndex.Search(File.ReadAllBytes(_box.At("site/.git/index")), "dist/"));
         }
 
         [Fact]

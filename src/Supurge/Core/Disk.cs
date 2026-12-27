@@ -34,7 +34,8 @@ namespace Supurge.Core
 
     public static class Disk
     {
-        private static readonly string[] Keepsakes = { ".apk", ".aab", ".ipa", ".msi", ".msix", ".jks", ".keystore" };
+        private static readonly string[] Keepsakes = { ".apk", ".aab", ".ipa", ".msi", ".msix", ".jks", ".keystore", ".pfx", ".db", ".sqlite", ".sqlite3", ".mdf" };
+        public const string Repository = "git deposu";
 
         /// <summary>Açılamayan klasör boş döner; tarama durmaz.</summary>
         public static List<DiskEntry> List(string folder, out bool readable)
@@ -66,15 +67,22 @@ namespace Supurge.Core
                 var current = pending.Pop();
                 foreach (var entry in List(current, out _))
                 {
+                    // CMake'in "_deps" klasörüne kendi indirdiği depolar yeniden iner.
+                    if (keepsake == null && entry.Name == ".git" && current.IndexOf(@"\_deps\", StringComparison.OrdinalIgnoreCase) < 0) keepsake = Repository;
                     if (entry.IsFolder) { if (!entry.IsLink) pending.Push(current + "\\" + entry.Name); continue; }
                     files++;
                     bytes += entry.Size;
-                    if (keepsake == null && Array.Exists(Keepsakes, k => entry.Name.EndsWith(k, StringComparison.OrdinalIgnoreCase)))
+                    if (keepsake == null && IsKeepsake(entry.Name))
                         keepsake = entry.Name;
                 }
             }
             return new FolderSize(bytes, files, keepsake);
         }
+
+        /// <remarks>debug.keystore her React Native paketinde gelen, herkeste aynı deneme anahtarıdır.</remarks>
+        private static bool IsKeepsake(string name) =>
+            Array.Exists(Keepsakes, k => name.EndsWith(k, StringComparison.OrdinalIgnoreCase)) &&
+            !name.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase) && !name.Equals("debug.keystore", StringComparison.OrdinalIgnoreCase);
 
         public static FileAttributes? AttributesOf(string path)
         {

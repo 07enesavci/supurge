@@ -65,6 +65,8 @@ namespace Supurge.Core
             new JunkKind("Web derlemesi", "npm run build", N("dist", "build"), Node),
             new JunkKind("Python ortamı", "Ortamı yeniden kur: pip install", N(".venv", "venv", "env"),
                 Python, inside => File.Exists(LongPath.Of(Path.Combine(inside, "pyvenv.cfg")))),
+            new JunkKind("Composer paketleri", "composer install", N("vendor"),
+                p => p.HasFile("composer.json"), inside => File.Exists(LongPath.Of(Path.Combine(inside, "autoload.php")))),
             new JunkKind("Unity önbelleği", "Unity projeyi açınca geri gelir (uzun sürer)", N("Library"), p => p.HasFolder("Assets") && p.HasFolder("ProjectSettings")),
             new JunkKind("Godot önbelleği", "Godot projeyi açınca geri gelir", N(".godot"), p => p.HasFile("project.godot")),
         };

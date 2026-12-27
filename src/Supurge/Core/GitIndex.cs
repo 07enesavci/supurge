@@ -19,6 +19,8 @@ namespace Supurge.Core
     {
         public static TrackState Check(string folder)
         {
+            // Klasörün kendisi bir depo (gh-pages worktree'si, alt modül): gönderilmemiş iş yalnızca burada olabilir.
+            if (Disk.AttributesOf(folder + "\\.git") != null) return TrackState.Tracked;
             try
             {
                 for (var root = Path.GetDirectoryName(folder); !string.IsNullOrEmpty(root); root = Path.GetDirectoryName(root))
@@ -84,7 +86,8 @@ namespace Supurge.Core
                         at = start + ((end - start + 8) & ~7);
                     }
                     if (name.Length == 0) return TrackState.Unknown;
-                    if (Encoding.UTF8.GetString(name).StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return TrackState.Tracked;
+                    // Alt modül, klasör adıyla ve sonunda "/" olmadan yazılır.
+                    if ((Encoding.UTF8.GetString(name) + "/").StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return TrackState.Tracked;
                 }
                 // "link": kayıtların bir bölümü başka dosyada. "sdir": klasörler tek satıra toplanmış.
                 while (at + 8 <= data.Length - 20)

@@ -57,20 +57,21 @@ namespace Supurge
 
         private void OnDragOver(object sender, DragEventArgs e)
         {
-            e.Effects = Dropped(e) != null && !Working ? DragDropEffects.Link : DragDropEffects.None;
+            e.Effects = Dropped(e) != null && !Working && !Asking ? DragDropEffects.Link : DragDropEffects.None;
             e.Handled = true;
         }
 
         private void OnDrop(object sender, DragEventArgs e)
         {
             var folder = Dropped(e);
-            if (folder != null && !Working) SetRoot(folder);
+            if (folder != null && !Working && !Asking) SetRoot(folder);
         }
 
         private static string? Dropped(DragEventArgs e) =>
             (e.Data.GetData(DataFormats.FileDrop) as string[])?.FirstOrDefault(Directory.Exists);
 
         private bool Working => _scan != null || _cleaning;
+        private bool Asking => Confirm.Visibility == Visibility.Visible;
 
         private void SetRoot(string folder)
         {
